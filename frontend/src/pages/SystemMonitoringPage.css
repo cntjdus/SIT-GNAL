@@ -1,0 +1,168 @@
+.monitor-page {
+  --monitor-pink: #ff69b4;
+  --monitor-yellow: #ffc400;
+  --monitor-yellow-copy: #755500;
+  flex: 1;
+  padding-bottom: env(safe-area-inset-bottom);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme='dark'] .monitor-page { --monitor-yellow-copy: #ffda62; }
+
+.monitor-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 4px 8px;
+}
+
+.monitor-nav p { font-size: 17px; font-weight: 700; line-height: 20px; letter-spacing: -.3px; text-align: center; }
+.monitor-back { display: grid; place-items: center; flex: 0 0 44px; height: 44px; }
+.monitor-back .themed-icon { transform: translateX(.25px); }
+.monitor-connection { background: var(--surface); }
+
+.monitor-heading { display: grid; gap: 6px; justify-items: start; padding: 12px var(--gutter) 0; }
+.monitor-heading h1 { font-size: 26px; line-height: 34px; letter-spacing: -.7px; }
+.monitor-heading p { color: var(--body-copy); font-size: 14px; line-height: 21px; }
+
+.monitor-controller,
+.monitor-sensor {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.monitor-controller {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px var(--gutter) 0;
+  padding: 14px 16px;
+}
+
+.monitor-controller-icon {
+  display: grid;
+  flex: 0 0 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.monitor-controller-copy { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.monitor-controller-copy p:first-child { font-size: 16px; font-weight: 700; line-height: 19px; letter-spacing: -.2px; }
+.monitor-received { color: var(--muted); font-size: 13px; line-height: 16px; }
+
+.monitor-sensor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px var(--gutter) 24px;
+}
+
+.monitor-sensor { display: grid; gap: 8px; min-width: 0; padding: 16px; }
+.monitor-sensor-name { color: var(--muted); font-size: 13px; line-height: 16px; overflow-wrap: anywhere; }
+.monitor-reading { display: flex; align-items: end; flex-wrap: wrap; gap: 0 4px; }
+.monitor-reading strong { font-size: 28px; line-height: 34px; letter-spacing: -.8px; overflow-wrap: anywhere; }
+.monitor-reading span { color: var(--body-copy); font-size: 13px; font-weight: 500; line-height: 16px; }
+.monitor-threshold { color: var(--muted); font-size: 12px; line-height: 14px; }
+
+.monitor-section {
+  display: grid;
+  gap: 6px;
+  padding: 24px var(--gutter) 12px;
+  border-top: 8px solid var(--surface);
+}
+
+.monitor-section h2 { font-size: 18px; line-height: 22px; letter-spacing: -.4px; }
+
+.monitor-chart { gap: 14px; padding-bottom: 24px; }
+
+.monitor-segments {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.monitor-segments button,
+.monitor-ranges button {
+  min-height: 44px;
+  color: var(--body-copy);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+  cursor: pointer;
+}
+
+.monitor-segments button { flex: 1; border-radius: 11px; }
+.monitor-segments button[aria-pressed='true'] { background: var(--paper); color: var(--ink); font-weight: 700; }
+.monitor-chart button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+
+.monitor-sparkline,
+.monitor-plot { display: block; width: 100%; min-width: 0; height: 130px; }
+.monitor-sparkline { height: 44px; }
+.plot-grid, .plot-event, .plot-threshold, .plot-reading { fill: none; vector-effect: non-scaling-stroke; }
+.plot-grid { stroke: var(--line); }
+.plot-threshold { stroke: var(--muted); stroke-width: .7; stroke-dasharray: 4 4; }
+.plot-event { stroke: var(--muted); stroke-width: .7; stroke-dasharray: 2 4; }
+.plot-reading { stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.plot-request { fill: var(--monitor-pink); stroke: var(--paper); stroke-width: 2px; }
+.plot-request[data-tone='yellow'] { fill: var(--monitor-yellow); }
+
+.monitor-chart-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  color: var(--body-copy);
+  font-size: 11px;
+  line-height: 13px;
+}
+.monitor-chart-labels li:last-child { color: var(--muted); }
+.monitor-chart-labels li[data-tone='pink'] { color: var(--request-fg); font-weight: 700; }
+.monitor-chart-labels li[data-tone='yellow'] { color: var(--monitor-yellow-copy); font-weight: 700; }
+
+.monitor-ranges { display: flex; flex-wrap: wrap; gap: 8px; }
+.monitor-ranges button { padding-inline: 16px; border-radius: 22px; background: var(--surface); }
+.monitor-ranges button[aria-pressed='true'],
+.monitor-fsm .pill { background: var(--ink); color: var(--paper); font-weight: 700; }
+
+.monitor-rows > div,
+.monitor-fsm li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.monitor-rows > div { padding-block: 14px; font-size: 16px; line-height: 19px; }
+.monitor-rows > div + div, .monitor-fsm li + li { border-top: 1px solid var(--line); }
+.monitor-rows dt { color: var(--body-copy); letter-spacing: -.2px; }
+.monitor-rows dd, .monitor-final dt { color: var(--ink); font-weight: 700; }
+.monitor-output-value { display: flex; align-items: center; gap: 8px; }
+.monitor-yellow-dot { flex: 0 0 10px; height: 10px; border-radius: 50%; background: var(--monitor-yellow); }
+
+.monitor-output-value meter {
+  appearance: none;
+  width: clamp(64px, 26vw, 96px);
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.monitor-output-value meter::-webkit-meter-bar { height: 6px; border: 0; border-radius: 3px; background: var(--line); }
+.monitor-output-value meter::-webkit-meter-optimum-value { background: var(--monitor-pink); border-radius: 3px; }
+.monitor-output-value meter::-moz-meter-bar { background: var(--monitor-pink); border-radius: 3px; }
+.monitor-output-value[data-tone='yellow'] meter::-webkit-meter-optimum-value { background: var(--monitor-yellow); }
+.monitor-output-value[data-tone='yellow'] meter::-moz-meter-bar { background: var(--monitor-yellow); }
+
+.monitor-fsm { padding-bottom: 20px; }
+.monitor-fsm li { padding-block: 12px; color: var(--muted); }
+.monitor-state-name { font-size: 14px; font-weight: 500; line-height: 17px; letter-spacing: .3px; }
+.monitor-state-description { margin-top: 2px; font-size: 13px; line-height: 16px; }
+.monitor-fsm li[aria-current] .monitor-state-name { color: var(--ink); font-weight: 700; }
+.monitor-fsm li[aria-current] .monitor-state-description { color: var(--body-copy); }

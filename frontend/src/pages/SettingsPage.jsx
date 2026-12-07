@@ -56,7 +56,7 @@ export function SettingsPage({ seat, preferences, onPreferenceChange }) {
       <section className="settings-section" aria-labelledby="settings-system">
         <h2 id="settings-system">시스템</h2>
         <ul>
-          <li><SettingsItem label="실시간 시스템 모니터링" /></li>
+          <li><SettingsItem label="실시간 시스템 모니터링" href="/settings/monitoring" /></li>
           <li><SettingsItem label="AI 및 센서 분석" /></li>
           <li><SettingsItem label="실험 데이터 수집" /></li>
         </ul>

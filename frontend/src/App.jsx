@@ -8,6 +8,7 @@ import { NotificationsPage } from './pages/NotificationsPage.jsx'
 import { useServicePreferences } from './hooks/useServicePreferences.js'
 import { SettingsPage } from './pages/SettingsPage.jsx'
 import { SeatStatusPage } from './pages/SeatStatusPage.jsx'
+import { SystemMonitoringPage } from './pages/SystemMonitoringPage.jsx'
 import './App.css'
 
 const seats = [mockSeatData]
@@ -38,6 +39,7 @@ export default function App() {
             path="settings"
             element={<SettingsPage seat={mockSeatData} preferences={preferences} onPreferenceChange={togglePreference} />}
           />
+          <Route path="settings/monitoring" element={<SystemMonitoringPage seat={mockSeatData} />} />
         </Route>
       </Routes>
     </BrowserRouter>

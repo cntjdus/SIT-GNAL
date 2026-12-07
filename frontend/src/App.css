@@ -1,6 +1,13 @@
+:root {
+  --app-width: 390px;
+  --bottom-navigation-height: calc(69px + env(safe-area-inset-bottom));
+}
+
+:root:has(.app-shell--with-nav) { scroll-padding-bottom: var(--bottom-navigation-height); }
+
 .app-shell {
   width: 100%;
-  max-width: 390px;
+  max-width: var(--app-width);
   min-height: 100vh;
   min-height: 100dvh;
   margin-inline: auto;
@@ -8,6 +15,8 @@
   display: flex;
   flex-direction: column;
 }
+
+.app-shell--with-nav { padding-bottom: var(--bottom-navigation-height); }
 
 .home-header,
 .seat-stage { background: var(--hero); }
@@ -168,6 +177,13 @@
 .menu-chevron > .themed-icon { transform: translateX(.1875px); }
 
 .bottom-navigation {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: var(--app-width);
+  min-height: var(--bottom-navigation-height);
+  margin-inline: auto;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-top: 1px solid var(--line);
