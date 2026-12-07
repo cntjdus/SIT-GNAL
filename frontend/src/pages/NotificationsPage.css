@@ -1,0 +1,85 @@
+.notifications-page { flex: 1; }
+
+.notifications-heading {
+  display: grid;
+  gap: 6px;
+  padding: calc(28px + env(safe-area-inset-top)) var(--gutter) 0;
+}
+
+.notifications-heading h1 { font-size: 26px; line-height: 34px; letter-spacing: -.7px; }
+.notifications-heading p { color: var(--body-copy); font-size: 14px; line-height: 21px; }
+
+.notification-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 12px 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.notification-filters button {
+  min-height: 48px;
+  border-block: 2px solid transparent;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -.2px;
+}
+
+.notification-filters button[aria-pressed='true'] {
+  border-block-end-color: var(--ink);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.notification-day {
+  padding: 20px var(--gutter) 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 14px var(--gutter);
+  text-align: start;
+}
+
+.notification-item:not([aria-disabled='true']),
+.notification-filters button { cursor: pointer; }
+
+.notification-item:focus-visible,
+.notification-filters button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.notification-icon {
+  position: relative;
+  display: grid;
+  flex: 0 0 44px;
+  height: 44px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.notification-icon[data-type='pregnant_request'] { background: var(--request-bg); }
+.notification-icon[data-type='elderly_request'] { background: #fff6d1; }
+.notification-icon[data-type='request_completed'] .notification-glyph { transform: translateY(.23px); }
+
+.notification-unread-dot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+
+.notification-copy { display: grid; flex: 1; min-width: 0; gap: 3px; }
+.notification-item-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.notification-title { font-size: 16px; font-weight: 700; line-height: 19px; letter-spacing: -.3px; overflow-wrap: anywhere; }
+.notification-item time { color: var(--muted); font-size: 12px; line-height: 14px; white-space: nowrap; }
+.notification-message { color: var(--body-copy); font-size: 14px; line-height: 21px; letter-spacing: -.1px; overflow-wrap: anywhere; }
