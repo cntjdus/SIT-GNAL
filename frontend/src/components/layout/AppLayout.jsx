@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { Outlet, useLocation, useMatch } from 'react-router-dom'
 import { BottomNavigation } from './BottomNavigation.jsx'
 
@@ -6,7 +6,7 @@ export function AppLayout() {
   const { pathname } = useLocation()
   const isMonitoring = useMatch('/settings/monitoring')
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
 

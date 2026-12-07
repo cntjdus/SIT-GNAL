@@ -1,6 +1,11 @@
 :root {
+  scrollbar-gutter: stable both-edges;
   --app-width: 390px;
   --bottom-navigation-height: calc(69px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 420px) {
+  :root { scrollbar-gutter: stable; }
 }
 
 :root:has(.app-shell--with-nav) { scroll-padding-bottom: var(--bottom-navigation-height); }
@@ -63,7 +68,7 @@
 
 .header-bell > .themed-icon { transform: translateY(1.5px); }
 
-.seat-stage { display: grid; justify-items: center; padding-bottom: 12px; }
+.seat-stage { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; overflow: clip; padding-bottom: 12px; }
 .seat-visual { width: 316px; height: 316px; position: relative; }
 .seat-image { width: 100%; height: 100%; object-fit: cover; }
 .seat-visual > img:not(.seat-image) { position: absolute; }
