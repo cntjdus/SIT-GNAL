@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="12.64" height="6.10933" viewBox="0 0 12.64 6.10933" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="stroke0_0_36" fill="white">
+<path d="M12.64 3.05467C12.64 4.74171 9.81044 6.10933 6.32 6.10933C2.82956 6.10933 0 4.74171 0 3.05467C0 1.36762 2.82956 0 6.32 0C9.81044 0 12.64 1.36762 12.64 3.05467Z"/>
+</mask>
+<ellipse id="LED ring" cx="6.32" cy="3.05467" rx="6.32" ry="3.05467" stroke-width="5.26667" stroke="#FF69B4" mask="url(#stroke0_0_36)"/>
+</svg>
