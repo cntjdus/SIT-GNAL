@@ -10,11 +10,16 @@
   --hero: #dcdde1;
   --request-bg: #ffedf5;
   --request-fg: #b0206c;
+  --backdrop: var(--surface);
+  --card: var(--paper);
+  --elderly-bg: #fff6d1;
+  --switch-off: #d3d7dc;
+  --motion-duration: 150ms;
   --gutter: 20px;
 
   font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--backdrop);
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }

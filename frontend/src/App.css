@@ -52,7 +52,7 @@
   border-radius: 50%;
 }
 
-.header-bell img { transform: translateY(1.5px); }
+.header-bell > .themed-icon { transform: translateY(1.5px); }
 
 .seat-stage { display: grid; justify-items: center; padding-bottom: 12px; }
 .seat-visual { width: 316px; height: 316px; position: relative; }
@@ -103,6 +103,7 @@
 .seat-description { margin-top: 8px; color: var(--body-copy); font-size: 15px; line-height: 22px; }
 
 .seat-summary {
+  background: var(--card);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 20px;
@@ -164,7 +165,7 @@
 .menu-title { font-size: 16px; font-weight: 500; line-height: 19px; letter-spacing: -.2px; }
 .menu-description { color: var(--muted); font-size: 13px; line-height: 16px; }
 .menu-chevron { display: grid; flex: 0 0 18px; place-items: center; }
-.menu-chevron img { transform: translateX(.1875px); }
+.menu-chevron > .themed-icon { transform: translateX(.1875px); }
 
 .bottom-navigation {
   display: grid;
@@ -191,5 +192,5 @@
 
 .bottom-tab[aria-current='page'] { color: var(--ink); font-weight: 700; }
 .tab-icon { display: grid; width: 24px; height: 24px; place-items: center; }
-.tab-icon--notifications img { transform: translateY(1.64px); }
-.tab-icon--settings img { transform: translateY(.5px); }
+.tab-icon--notifications > .themed-icon { transform: translateY(1.64px); }
+.tab-icon--settings > .themed-icon { transform: translateY(.5px); }

@@ -1,4 +1,5 @@
 import connectionDot from '../assets/home/connection-dot.svg'
+import { ThemedIcon } from '../components/common/ThemedIcon.jsx'
 import { ConnectedSeatCard } from '../components/seats/ConnectedSeatCard.jsx'
 import { SeatLegend } from '../components/seats/SeatLegend.jsx'
 import './SeatStatusPage.css'
@@ -33,7 +34,7 @@ export function SeatStatusPage({ seats }) {
           <h2 id="connected-seats-title">연결된 좌석</h2>
           {connectedSeats.length > 0 && (
             <span className="pill live-connection">
-              <img src={connectionDot} alt="" />실시간 연결
+              <ThemedIcon src={connectionDot} />실시간 연결
               {connectedSeats.every(seat => seat.isDemo) && <span className="visually-hidden"> (데모 데이터)</span>}
             </span>
           )}

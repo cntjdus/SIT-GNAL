@@ -1,6 +1,7 @@
 import wordmarkColon from '../../assets/home/wordmark-colon.svg'
 import connectionDot from '../../assets/home/connection-dot.svg'
 import bell from '../../assets/home/header-bell.svg'
+import { ThemedIcon } from '../common/ThemedIcon.jsx'
 import { Destination } from './Destination.jsx'
 
 /** @import { ConnectionStatus } from '../../types/seat.js' */
@@ -21,10 +22,10 @@ export function HomeHeader({ connection, notificationsHref }) {
       </div>
       <div className="header-actions">
         <span className="pill connection-pill" role="status">
-          {connected ? <><img src={connectionDot} alt="" />연결됨</> : <><span className="visually-hidden">{connectionLabel}</span><span aria-hidden="true">—</span></>}
+          {connected ? <><ThemedIcon src={connectionDot} />연결됨</> : <><span className="visually-hidden">{connectionLabel}</span><span aria-hidden="true">—</span></>}
         </span>
         <Destination className="header-bell" href={notificationsHref} label="알림">
-          <img src={bell} alt="" />
+          <ThemedIcon src={bell} />
         </Destination>
       </div>
     </header>

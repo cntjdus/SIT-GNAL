@@ -1,0 +1,77 @@
+.settings-page { flex: 1; }
+
+.settings-page h1 {
+  padding: calc(28px + env(safe-area-inset-top)) var(--gutter) 0;
+  font-size: 26px;
+  line-height: 34px;
+  letter-spacing: -.7px;
+}
+
+.settings-section { padding: 20px var(--gutter) 8px; }
+.settings-section + .settings-section { border-top: 8px solid var(--surface); }
+.settings-section h2 { margin-bottom: 4px; color: var(--muted); font-size: 13px; line-height: 16px; }
+.settings-section li + li { border-top: 1px solid var(--line); }
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 0;
+  text-align: start;
+}
+
+.setting-row--description { padding-block: 10px; }
+.setting-copy { display: grid; gap: 2px; min-width: 0; }
+.setting-label { font-size: 16px; font-weight: 500; line-height: 19px; letter-spacing: -.2px; }
+.setting-description { color: var(--muted); font-size: 13px; line-height: 16px; }
+.settings-connection { background: var(--surface); }
+
+.setting-switch { padding-block: 13px; cursor: pointer; }
+.setting-switch:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+.switch-track {
+  position: relative;
+  flex: 0 0 50px;
+  height: 30px;
+  border-radius: 15px;
+  background: var(--switch-off);
+  transition: background-color var(--motion-duration) ease;
+}
+
+.switch-track img { position: absolute; inset: 0; transition: opacity var(--motion-duration) ease; }
+.switch-on { opacity: 0; }
+.setting-switch[aria-checked='true'] .switch-on { opacity: 1; }
+
+:root[data-theme='dark'] .switch-track img { visibility: hidden; }
+:root[data-theme='dark'] .setting-switch[aria-checked='true'] .switch-track { background: var(--switch-on); }
+
+:root[data-theme='dark'] .switch-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--switch-thumb);
+  transition: transform var(--motion-duration) ease;
+}
+
+:root[data-theme='dark'] .setting-switch[aria-checked='true'] .switch-track::after { transform: translateX(20px); }
+
+.settings-footer {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 28px var(--gutter);
+  background: var(--surface);
+  color: var(--body-copy);
+  font-size: 13px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.settings-footer .wordmark { color: var(--ink); font-size: 17px; line-height: 21px; }
+.settings-version { color: var(--muted); font-size: 12px; line-height: 14px; }

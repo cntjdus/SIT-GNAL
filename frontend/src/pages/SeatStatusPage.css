@@ -55,6 +55,7 @@
 .live-connection { background: var(--surface); }
 
 .connected-seat-card {
+  background: var(--card);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 24px;

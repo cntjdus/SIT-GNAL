@@ -1,0 +1,50 @@
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #f5f5f7;
+  --body-copy: #c5c7cc;
+  --muted: #a5a9b2;
+  --line: #383c44;
+  --surface: #2b2e35;
+  --paper: #1c1e23;
+  --backdrop: #111216;
+  --hero: #272a30;
+  --card: #24272e;
+  --request-bg: #43263a;
+  --request-fg: #ff93c6;
+  --elderly-bg: #443819;
+  --elderly-fg: #ffda62;
+  --switch-off: #555a64;
+  --switch-on: #e0e3ea;
+  --switch-thumb: #fff;
+  --switch-thumb-on: #20232a;
+}
+
+.themed-icon { position: relative; display: inline-block; vertical-align: middle; }
+
+:root[data-theme='dark'] .themed-icon img { visibility: hidden; }
+
+:root[data-theme='dark'] .themed-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask: var(--icon-image) center / 100% 100% no-repeat;
+}
+
+:root[data-theme='dark'] .setting-switch[aria-checked='true'] .switch-track::after { background: var(--switch-thumb-on); }
+:root[data-theme='dark'] .notification-icon[data-type='pregnant_request'] { color: var(--request-fg); }
+:root[data-theme='dark'] .notification-icon[data-type='elderly_request'] { color: var(--elderly-fg); }
+:root[data-theme='dark'] .menu-chevron { color: var(--muted); }
+:root[data-theme='dark'] .header-bell,
+:root[data-theme='dark'] .connection-pill { background: var(--surface); }
+
+:root[data-theme='dark'] .seat-image {
+  filter: brightness(.78);
+  mask-image: radial-gradient(ellipse 53% 57% at 50% 48%, #000 65%, transparent 99%);
+}
+
+:root[data-motion='reduced'] { --motion-duration: 0s; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-duration: 0s; }
+}

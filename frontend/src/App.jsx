@@ -5,6 +5,8 @@ import { mockNotificationData, mockNotificationReferenceTime } from './data/mock
 import { mockSeatData } from './data/mockSeatData.js'
 import { HomePage } from './pages/HomePage.jsx'
 import { NotificationsPage } from './pages/NotificationsPage.jsx'
+import { useServicePreferences } from './hooks/useServicePreferences.js'
+import { SettingsPage } from './pages/SettingsPage.jsx'
 import { SeatStatusPage } from './pages/SeatStatusPage.jsx'
 import './App.css'
 
@@ -12,6 +14,7 @@ const seats = [mockSeatData]
 
 export default function App() {
   const [notifications, setNotifications] = useState(mockNotificationData)
+  const { preferences, togglePreference } = useServicePreferences()
 
   /** @param {string} id */
   function markNotificationRead(id) {
@@ -30,6 +33,10 @@ export default function App() {
           <Route
             path="notifications"
             element={<NotificationsPage notifications={notifications} referenceTime={mockNotificationReferenceTime} onRead={markNotificationRead} />}
+          />
+          <Route
+            path="settings"
+            element={<SettingsPage seat={mockSeatData} preferences={preferences} onPreferenceChange={togglePreference} />}
           />
         </Route>
       </Routes>

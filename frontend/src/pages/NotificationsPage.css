@@ -69,7 +69,7 @@
 }
 
 .notification-icon[data-type='pregnant_request'] { background: var(--request-bg); }
-.notification-icon[data-type='elderly_request'] { background: #fff6d1; }
+.notification-icon[data-type='elderly_request'] { background: var(--elderly-bg); }
 .notification-icon[data-type='request_completed'] .notification-glyph { transform: translateY(.23px); }
 
 .notification-unread-dot {

@@ -6,12 +6,14 @@ import settingsIcon from '../../assets/home/tab-settings.svg'
 import homeInactive from '../../assets/seats/tab-home-inactive.svg'
 import seatsActive from '../../assets/seats/tab-seat-active.svg'
 import bellActive from '../../assets/notifications/tab-bell-active.svg'
-import { Destination } from './Destination.jsx'
+import settingsActive from '../../assets/settings/tab-settings-active.svg'
+import { ThemedIcon } from '../common/ThemedIcon.jsx'
 
 const linkedTabs = [
   { id: 'home', label: '홈', to: '/', activeIcon: homeActive, inactiveIcon: homeInactive },
   { id: 'seats', label: '좌석', to: '/seats', activeIcon: seatsActive, inactiveIcon: seatsInactive },
   { id: 'notifications', label: '알림', to: '/notifications', activeIcon: bellActive, inactiveIcon: bellIcon },
+  { id: 'settings', label: '설정', to: '/settings', activeIcon: settingsActive, inactiveIcon: settingsIcon },
 ]
 
 export function BottomNavigation() {
@@ -22,17 +24,13 @@ export function BottomNavigation() {
           {({ isActive }) => (
             <>
               <span className={`tab-icon tab-icon--${id}`}>
-                <img src={isActive ? activeIcon : inactiveIcon} alt="" />
+                <ThemedIcon src={isActive ? activeIcon : inactiveIcon} />
               </span>
               {label}
             </>
           )}
         </NavLink>
       ))}
-      <Destination className="bottom-tab">
-        <span className="tab-icon tab-icon--settings"><img src={settingsIcon} alt="" /></span>
-        설정
-      </Destination>
     </nav>
   )
 }

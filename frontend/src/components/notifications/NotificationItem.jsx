@@ -5,6 +5,7 @@ import elderlyIcon from '../../assets/notifications/elderly-request.svg'
 import completedIcon from '../../assets/notifications/request-completed.svg'
 import connectionIcon from '../../assets/notifications/device-connection.svg'
 import unreadDot from '../../assets/notifications/unread-dot.svg'
+import { ThemedIcon } from '../common/ThemedIcon.jsx'
 import { formatNotificationTime } from '../../data/notificationFeed.js'
 
 /** @import { Notification, NotificationType } from '../../types/notification.js' */
@@ -34,7 +35,7 @@ export function NotificationItem({ notification, referenceTime, onRead }) {
         onClick={isRead ? undefined : () => onRead(id)}
       >
         <span className="notification-icon" data-type={type}>
-          <img className="notification-glyph" src={icons[type]} alt="" />
+          <ThemedIcon className="notification-glyph" src={icons[type]} />
           {!isRead && <img className="notification-unread-dot" src={unreadDot} alt="" />}
         </span>
         <span className="notification-copy">
