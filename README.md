@@ -34,6 +34,11 @@
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 
+### Backend
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+
 ### Hardware
 
 ![Arduino](https://img.shields.io/badge/Arduino-00878F?style=for-the-badge&logo=arduino&logoColor=white)
@@ -75,14 +80,17 @@ flowchart LR
     C[RFID/NFC] --> D
     D --> E[NeoPixel LED]
     D --> F[Vibration Motor]
-    D -. 연동 예정 .-> G[Backend API]
-    G --> H[Mobile Web]
+    D -- USB Serial JSON --> G[Backend API<br/>FastAPI]
+    G -- REST / WebSocket --> H[Mobile Web]
 ```
 
 ## 📂 Project Structure
 
 ```text
 SIT-GNAL/
+├── backend/          # FastAPI: 시리얼 수신, REST·WebSocket (backend/README.md)
+│   ├── app/
+│   └── tests/
 └── frontend/
     ├── public/
     ├── src/
@@ -121,6 +129,17 @@ npm run dev
 npm run build
 ```
 
+### 백엔드 실행
+
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000                        # 가짜 아두이노
+SITGNAL_SERIAL_PORT=COM3 uvicorn app.main:app --port 8000        # 실제 아두이노
+```
+
+자세한 API와 시리얼 규격은 [backend/README.md](backend/README.md)를 참고하세요.
+
 ## 📊 Development Status
 
 - [x] 서비스 기획 및 UI/UX 디자인
@@ -129,11 +148,12 @@ npm run build
 - [x] 전역 다크 모드 구현
 - [x] Mock Data 기반 모니터링
 - [ ] 아두이노 하드웨어 최종 구현 및 검증
-- [ ] 백엔드 API 연동
+- [x] 백엔드 API 구현 (시리얼 수신, REST, WebSocket, 가짜 아두이노)
+- [ ] 프론트엔드와 백엔드 API 연동
 - [ ] 실시간 센서 데이터 연동
 - [ ] 통합 테스트 및 배포
 
-> 현재 프론트엔드는 Mock Data를 기반으로 동작하며, 추후 백엔드 API 및 아두이노 하드웨어와 연동할 예정입니다.
+> 현재 프론트엔드는 Mock Data를 기반으로 동작합니다. 백엔드는 아두이노 없이도 같은 규격의 가짜 데이터로 실행할 수 있습니다.
 
 <div align="center">
 
