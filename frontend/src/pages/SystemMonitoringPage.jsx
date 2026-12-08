@@ -18,9 +18,11 @@ const timeFormat = new Intl.DateTimeFormat('ko-KR', {
 /** @type {Record<ConnectionStatus, string>} */
 const connectionLabels = { connected: '연결됨', connecting: '연결 중', disconnected: '연결 끊김' }
 
-/** @param {{ seat: SeatStatus }} props */
-export function SystemMonitoringPage({ seat }) {
-  const data = useSystemMonitoring(seat)
+/** @import { SystemMonitoringData } from '../types/monitoring.js' */
+
+/** @param {{ seat: SeatStatus, monitoring?: SystemMonitoringData | null }} props */
+export function SystemMonitoringPage({ seat, monitoring = null }) {
+  const data = useSystemMonitoring(seat, monitoring)
   const connection = data.seat.connectionStatus
   const connected = connection === 'connected'
   const updatedAt = data.controller.updatedAt

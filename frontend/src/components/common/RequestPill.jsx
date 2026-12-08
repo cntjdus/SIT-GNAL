@@ -8,8 +8,8 @@ export function RequestPill({ request }) {
 
   const pregnant = request === 'pregnant'
   return (
-    <span className={pregnant ? 'pill request-pill request-pill--pink' : 'pill request-pill'}>
-      {pregnant && <img src={requestDot} alt="" />}
+    <span className={pregnant ? 'pill request-pill request-pill--pink' : 'pill request-pill request-pill--yellow'}>
+      {pregnant ? <img src={requestDot} alt="" /> : <span className="request-dot--yellow" aria-hidden="true" />}
       요청 중
     </span>
   )

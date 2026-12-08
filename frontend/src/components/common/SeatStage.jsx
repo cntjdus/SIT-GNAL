@@ -8,13 +8,15 @@ import compactLight from '../../assets/seats/button-light.svg'
 
 /** @import { ReactNode } from 'react' */
 
-/** @param {{ showPinkSignal: boolean, compact?: boolean, children?: ReactNode }} props */
-export function SeatStage({ showPinkSignal, compact, children }) {
+/** @import { SignalTone } from '../../types/seat.js' */
+
+/** @param {{ tone: SignalTone | null, breathing?: boolean, compact?: boolean, children?: ReactNode }} props */
+export function SeatStage({ tone, breathing = false, compact, children }) {
   return (
     <div className={compact ? 'seat-stage seat-stage--compact' : 'seat-stage'}>
-      <div className="seat-visual" aria-hidden="true">
+      <div className="seat-visual" aria-hidden="true" data-tone={tone ?? undefined} data-breathing={breathing || undefined}>
         <img className="seat-image" src={seatImage} alt="" />
-        {showPinkSignal && (
+        {tone && (
           <>
             <img className="seat-glow" src={compact ? compactGlow : homeGlow} alt="" />
             <img className="seat-ring" src={compact ? compactRing : homeRing} alt="" />

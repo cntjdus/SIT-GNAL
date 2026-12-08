@@ -6,8 +6,8 @@ import './SeatStatusPage.css'
 
 /** @import { SeatStatus } from '../types/seat.js' */
 
-/** @param {{ seats: SeatStatus[] }} props */
-export function SeatStatusPage({ seats }) {
+/** @param {{ seats: SeatStatus[], detailsHref?: string }} props */
+export function SeatStatusPage({ seats, detailsHref }) {
   const connectedSeats = seats.filter(seat => seat.connectionStatus === 'connected')
   const counts = [
     { label: '연결됨', count: connectedSeats.length, unit: '대' },
@@ -39,7 +39,7 @@ export function SeatStatusPage({ seats }) {
             </span>
           )}
         </div>
-        {connectedSeats.map(seat => <ConnectedSeatCard key={seat.id} seat={seat} />)}
+        {connectedSeats.map(seat => <ConnectedSeatCard key={seat.id} seat={seat} detailsHref={detailsHref} />)}
       </section>
       <SeatLegend />
     </main>

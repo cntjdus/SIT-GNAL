@@ -215,3 +215,14 @@
 .tab-icon { display: grid; width: 24px; height: 24px; place-items: center; }
 .tab-icon--notifications > .themed-icon { transform: translateY(1.64px); }
 .tab-icon--settings > .themed-icon { transform: translateY(.5px); }
+
+/* 노약자 요청(노란색) 신호와 호흡형 점멸 */
+.seat-visual[data-tone='yellow'] > img:not(.seat-image) { filter: hue-rotate(90deg) saturate(1.6) brightness(1.2); }
+.seat-visual[data-breathing] > img:not(.seat-image) { animation: seat-breathe 3.2s ease-in-out infinite; }
+@keyframes seat-breathe { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+:root[data-motion='reduced'] .seat-visual[data-breathing] > img:not(.seat-image) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .seat-visual[data-breathing] > img:not(.seat-image) { animation: none; } }
+.request-pill--yellow { background: #fff6d1; color: #6b4e00; }
+:root[data-theme='dark'] .request-pill--yellow { background: #3d3414; color: #ffda62; }
+.request-dot--yellow { display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: #ffc400; }
+.request-pill .request-dot--yellow { width: 6px; height: 6px; }

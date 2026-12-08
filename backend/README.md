@@ -83,21 +83,16 @@ set SITGNAL_SERIAL_PORT=COM3 && uvicorn app.main:app --port 8000            # Wi
 
 `telemetry.readings`의 값을 각 센서 `history` 끝에 붙이고, 5분(301개)을 넘으면 앞에서 지우면 됩니다.
 
-### 프론트 연동할 때 바꿀 것
+### 프론트 연동
 
-1. **목업 대신 API 사용**: `App.jsx`의 `mockSeatData`, `mockNotificationData` 자리를 `/api/state` + `/ws`로 받은 값으로 바꿉니다. `useSystemMonitoring`의 데모 타이머 대신 `telemetry` 메시지를 쓰면 됩니다.
-2. **`ledMode: "solid"` 처리**: 요청은 있는데 좌석이 비어 있는 `available` 상태는 LED가 깜빡이지 않고 켜져 있어서 `ledMode`가 `"solid"`로 옵니다. 지금 프론트는 `"breathing"`일 때만 불빛을 그리므로(`hasPinkSignal`, `SeatStatusCard`, `MonitoringDetails`), `"solid"`도 켜진 것으로 처리해야 합니다.
-3. **노란색 요청**: 프론트는 지금 핑크(임산부)만 그리고 있습니다. `priorityRequest: "elderly"`일 때 노란색 불빛도 필요합니다.
-4. **개발 서버 프록시** (`frontend/vite.config.js`):
+프론트는 `frontend/src/hooks/useBackend.js`에서 `/ws`에 접속해 좌석·모니터링·알림을 받습니다. 개발 서버(`npm run dev`)는 `/api`와 `/ws`를 `localhost:8000`으로 넘기도록 설정되어 있습니다(`frontend/vite.config.js`). 백엔드가 꺼져 있으면 프론트는 기존 목업 데이터를 보여 줍니다.
 
-   ```js
-   server: {
-     proxy: {
-       '/api': 'http://localhost:8000',
-       '/ws': { target: 'ws://localhost:8000', ws: true },
-     },
-   },
-   ```
+두 터미널에서 각각 실행하면 됩니다.
+
+```bash
+cd backend && uvicorn app.main:app --port 8000
+cd frontend && npm run dev          # http://localhost:5173
+```
 
 ## 설정 (환경 변수)
 

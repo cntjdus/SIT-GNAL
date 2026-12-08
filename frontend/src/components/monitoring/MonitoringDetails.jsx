@@ -2,6 +2,7 @@ import pinkDot from '../../assets/monitoring/pink-dot.svg'
 
 /** @import { SystemMonitoringData } from '../../types/monitoring.js' */
 /** @import { OccupancyStatus } from '../../types/seat.js' */
+import { ledModeLabels } from '../../types/seat.js'
 
 const modes = [
   { id: 'IDLE', description: '요청이 없는 평상시' },
@@ -15,7 +16,7 @@ const occupancyLabels = { occupied: '착석', available: '비어 있음', unknow
 /** @param {{ data: SystemMonitoringData }} props */
 export function MonitoringDetails({ data }) {
   const { seat } = data
-  const hasSignal = seat.ledMode === 'breathing'
+  const hasSignal = Boolean(seat.ledMode)
   const tone = seat.priorityRequest === 'pregnant' ? 'pink' : seat.priorityRequest === 'elderly' ? 'yellow' : undefined
   const activeTone = hasSignal ? tone : undefined
   const detections = [
@@ -45,7 +46,7 @@ export function MonitoringDetails({ data }) {
               {activeTone === 'pink' ? '핑크' : activeTone === 'yellow' ? '노랑' : '—'}
             </dd>
           </div>
-          <div><dt>작동 모드</dt><dd>{hasSignal ? '호흡형 점멸' : '—'}</dd></div>
+          <div><dt>작동 모드</dt><dd>{seat.ledMode ? ledModeLabels[seat.ledMode] : '—'}</dd></div>
           <div><dt>진동 모터</dt><dd>{seat.vibrationActive ? '작동 중' : seat.vibrationActive === false ? '대기 중' : '—'}</dd></div>
           <div>
             <dt>LED 밝기</dt>
