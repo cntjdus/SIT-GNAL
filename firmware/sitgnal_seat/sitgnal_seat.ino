@@ -81,15 +81,16 @@ struct Button {
 Button btnElderly = { PIN_BTN_ELDERLY, HIGH, HIGH, 0 };
 Button btnCancel  = { PIN_BTN_CANCEL, HIGH, HIGH, 0 };
 
-void enterState(State next, unsigned long now) {
-  state = next;
+// 매개변수를 uint8_t로 받는다: 직접 만든 타입을 쓰면 아두이노 자동 프로토타입이 타입 선언보다 앞에 생겨 오류가 날 수 있다
+void enterState(uint8_t next, unsigned long now) {
+  state = (State)next;
   stateSince = now;
   if (next == IDLE) request = NONE;
 }
 
-void startRequest(Request kind, unsigned long now) {
+void startRequest(uint8_t kind, unsigned long now) {
   if (state != IDLE) return;  // 요청 처리 중에는 새 요청을 무시한다
-  request = kind;
+  request = (Request)kind;
   enterState(occupied ? WAITING : AVAILABLE, now);
 }
 
