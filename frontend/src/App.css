@@ -160,20 +160,6 @@
 .seat-meta p:empty { display: none; }
 .demo-badge { padding: 2px 7px; border-radius: 6px; background: var(--surface); font-size: 11px; font-weight: 700; line-height: 13px; }
 
-.quick-menu { border-top: 8px solid var(--surface); padding: 24px var(--gutter) 8px; }
-.quick-menu h2 { margin-bottom: 8px; font-size: 18px; line-height: 22px; letter-spacing: -.4px; }
-.quick-menu li + li { border-top: 1px solid var(--line); }
-
-.quick-menu-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 60px;
-  padding-block: 10px;
-  text-align: start;
-}
-
 .menu-icon { display: grid; flex: 0 0 40px; height: 40px; place-items: center; border-radius: 12px; background: var(--surface); }
 .menu-copy { display: grid; flex: 1; gap: 2px; }
 .menu-title { font-size: 16px; font-weight: 500; line-height: 19px; letter-spacing: -.2px; }
@@ -226,3 +212,7 @@
 :root[data-theme='dark'] .request-pill--yellow { background: #3d3414; color: #ffda62; }
 .request-dot--yellow { display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: #ffc400; }
 .request-pill .request-dot--yellow { width: 6px; height: 6px; }
+
+/* 좌석 카드 전체를 눌러 시스템 모니터링으로 이동 */
+.connected-seat-card { position: relative; }
+a.connected-seat-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }

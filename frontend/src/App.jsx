@@ -11,7 +11,7 @@ import { SeatStatusPage } from './pages/SeatStatusPage.jsx'
 import { SystemMonitoringPage } from './pages/SystemMonitoringPage.jsx'
 import './App.css'
 
-const homeRoutes = { seats: '/seats', notifications: '/notifications', details: '/settings/monitoring' }
+const homeRoutes = { notifications: '/notifications', details: '/settings/monitoring' }
 
 export default function App() {
   const { seat, monitoring, notifications, live, markNotificationRead } = useBackend()
