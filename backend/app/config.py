@@ -15,7 +15,8 @@ def _int(name: str, default: int) -> int:
 
 @dataclass(frozen=True)
 class Settings:
-    # "mock"이면 가짜 아두이노, 그 외에는 시리얼 포트 이름 (예: COM3, /dev/cu.usbmodem1101)
+    # "mock"이면 가짜 아두이노, "remote"이면 다른 컴퓨터가 /api/ingest로 보내 주는 데이터만 받는다.
+    # 그 외에는 시리얼 포트 이름 (예: COM3, /dev/cu.usbmodem1101)
     serial_port: str = os.environ.get("SITGNAL_SERIAL_PORT", "mock")
     baud_rate: int = _int("SITGNAL_BAUD", 115200)
     controller_name: str = os.environ.get("SITGNAL_CONTROLLER", "Arduino Uno")
@@ -42,6 +43,11 @@ class Settings:
     # 값을 넣으면 받은 프레임을 CSV로 저장 (데이터 수집용)
     record_csv: str | None = os.environ.get("SITGNAL_RECORD_CSV") or None
 
+    # 값을 넣으면 시리얼로 받은 줄을 그 주소의 백엔드(/api/ingest)로도 보낸다. 예: https://sitgnal-backend.onrender.com
+    forward_url: str | None = os.environ.get("SITGNAL_FORWARD_URL") or None
+    # 값을 넣으면 /api/ingest가 같은 값의 X-Ingest-Token 헤더를 요구한다 (보내는 쪽도 같은 값을 쓴다)
+    ingest_token: str | None = os.environ.get("SITGNAL_INGEST_TOKEN") or None
+
     # 프론트 개발 서버 주소 (쉼표로 여러 개)
     cors_origins: tuple[str, ...] = tuple(
         o.strip() for o in os.environ.get(
@@ -52,6 +58,10 @@ class Settings:
     @property
     def is_mock(self) -> bool:
         return self.serial_port.lower() == "mock"
+
+    @property
+    def is_remote(self) -> bool:
+        return self.serial_port.lower() == "remote"
 
 
 settings = Settings()

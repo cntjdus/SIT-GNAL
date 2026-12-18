@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import queue
 import random
 import threading
 import time
+import urllib.request
 from typing import Callable
 
 from .protocol import Frame, FrameError, parse_frame
@@ -206,6 +209,69 @@ class SerialReader(threading.Thread):
                 log.warning("serial error on %s: %s", self.port, exc)
                 self.loop.call_soon_threadsafe(self.on_lost)
                 self._stop.wait(2.0)
+
+
+# ---------------------------------------------------------------------- 다른 백엔드로 전달
+def post_lines(url: str, token: str | None, lines: list[str]) -> None:
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["X-Ingest-Token"] = token
+    body = json.dumps({"lines": lines}).encode("utf-8")
+    request = urllib.request.Request(url.rstrip("/") + "/api/ingest", data=body, headers=headers, method="POST")
+    with urllib.request.urlopen(request, timeout=5) as response:
+        response.read()
+
+
+class Forwarder(threading.Thread):
+    """시리얼로 받은 줄을 모아 0.2초마다 다른 백엔드(/api/ingest)로 보낸다.
+
+    보내지 못한 줄은 버린다. 실시간 표시용이라 밀린 데이터를 나중에 보내는 것은 의미가 없다.
+    """
+
+    MAX_BATCH = 50
+
+    def __init__(self, url: str, token: str | None = None, interval: float = 0.2,
+                 send: Callable[[str, str | None, list[str]], None] = post_lines) -> None:
+        super().__init__(daemon=True, name="forwarder")
+        self.url, self.token, self.interval, self.send = url, token, interval, send
+        self.lines: queue.Queue[str] = queue.Queue(maxsize=500)
+        self._stop = threading.Event()
+        self._failing = False
+
+    def put(self, line: str) -> None:
+        try:
+            self.lines.put_nowait(line)
+        except queue.Full:
+            pass
+
+    def stop(self) -> None:
+        self._stop.set()
+
+    def flush(self) -> int:
+        batch: list[str] = []
+        while True:
+            try:
+                batch.append(self.lines.get_nowait())
+            except queue.Empty:
+                break
+        batch = batch[-self.MAX_BATCH:]
+        if not batch:
+            return 0
+        try:
+            self.send(self.url, self.token, batch)
+        except Exception as exc:  # noqa: BLE001 — 네트워크 오류는 모두 다음 주기에 다시 시도
+            if not self._failing:
+                log.warning("forward to %s failed: %s", self.url, exc)
+            self._failing = True
+            return 0
+        if self._failing:
+            log.info("forward to %s recovered", self.url)
+        self._failing = False
+        return len(batch)
+
+    def run(self) -> None:
+        while not self._stop.wait(self.interval):
+            self.flush()
 
 
 def handle_line(line: str, apply: Callable[[Frame], None], reject: Callable[[], None]) -> None:
