@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 from app.protocol import Frame, FrameError, parse_frame
-from app.sources import MockArduino, SeatFSM
+from app.sources import Forwarder, MockArduino, SeatFSM
 from app.store import SeatStore
 
 SAMPLE = '{"t":12500,"light":235,"dist":12.4,"occupied":true,"request":"pregnant","state":"waiting","vib":true}'
@@ -229,3 +229,46 @@ def test_websocket_sends_snapshot_then_updates(client):
         c.portal.call(app.state.on_line, SAMPLE)  # 이벤트 루프 스레드에서 실행
         kinds = {ws.receive_json()["type"] for _ in range(3)}
         assert "seat" in kinds
+
+
+# ---------------------------------------------------------------- 원격 입력
+def test_ingest_is_rejected_unless_remote(client):
+    c, app = client
+    assert c.post("/api/ingest", json={"lines": [SAMPLE]}).status_code == 409
+
+
+def test_remote_source_shows_nothing_until_lines_arrive():
+    app = create_app(Settings(serial_port="remote"), start_source=False)
+    with TestClient(app) as c:
+        health = c.get("/api/health").json()
+        assert health["source"] == "remote" and health["framesReceived"] == 0
+        assert c.get("/api/seats").json()[0]["connectionStatus"] != "connected"
+        assert c.get("/api/notifications").json() == []
+        assert c.post("/api/ingest", json={"lines": [SAMPLE, "garbage"]}).json() == {"accepted": 2}
+        health = c.get("/api/health").json()
+        assert (health["framesReceived"], health["framesRejected"]) == (1, 1)
+        seat = c.get("/api/seats").json()[0]
+        assert seat["connectionStatus"] == "connected" and seat["priorityRequest"] == "pregnant"
+        assert c.get("/api/monitoring").json()["isDemo"] is False
+
+
+def test_ingest_token():
+    app = create_app(Settings(serial_port="remote", ingest_token="abc"), start_source=False)
+    with TestClient(app) as c:
+        assert c.post("/api/ingest", json={"lines": [SAMPLE]}).status_code == 401
+        assert c.post("/api/ingest", json={"lines": [SAMPLE]}, headers={"X-Ingest-Token": "abc"}).status_code == 200
+
+
+def test_forwarder_batches_and_drops_on_failure():
+    sent = []
+    fw = Forwarder("https://example.test", "tok", send=lambda url, token, lines: sent.append((url, token, lines)))
+    assert fw.flush() == 0
+    fw.put("a"); fw.put("b")
+    assert fw.flush() == 2 and sent == [("https://example.test", "tok", ["a", "b"])]
+
+    def fail(url, token, lines):
+        raise OSError("offline")
+
+    fw.send = fail
+    fw.put("c")
+    assert fw.flush() == 0 and fw.lines.empty()

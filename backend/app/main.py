@@ -13,13 +13,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .config import Settings, settings as default_settings
 from .protocol import Frame
-from .sources import MockArduino, SerialReader, handle_line, run_mock
+from .sources import Forwarder, MockArduino, SerialReader, handle_line, run_mock
 from .store import SeatStore
 
 log = logging.getLogger("sitgnal")
@@ -29,6 +29,10 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 class MockAction(BaseModel):
     action: Literal["sit", "leave", "elderly", "pregnant", "cancel"]
     stopAutoplay: bool = True
+
+
+class IngestBody(BaseModel):
+    lines: list[str] = Field(max_length=200)
 
 
 class Hub:
@@ -88,14 +92,27 @@ def create_app(cfg: Settings = default_settings, start_source: bool = True) -> F
     async def lifespan(app: FastAPI):
         tasks: list[asyncio.Task] = []
         reader: SerialReader | None = None
+        forwarder: Forwarder | None = None
         if start_source:
             if mock:
                 log.info("source: mock Arduino (autoplay=%s)", cfg.mock_autoplay)
                 tasks.append(asyncio.create_task(run_mock(mock, on_line)))
+            elif cfg.is_remote:
+                log.info("source: remote (waiting for POST /api/ingest)")
             else:
                 log.info("source: serial %s @ %d", cfg.serial_port, cfg.baud_rate)
+                on_serial_line = on_line
+                if cfg.forward_url:
+                    log.info("forwarding serial lines to %s", cfg.forward_url)
+                    forwarder = Forwarder(cfg.forward_url, cfg.ingest_token)
+                    forwarder.start()
+
+                    def on_serial_line(line: str, forward=forwarder.put) -> None:
+                        on_line(line)
+                        forward(line)
+
                 reader = SerialReader(cfg.serial_port, cfg.baud_rate, asyncio.get_running_loop(),
-                                      on_line, store.source_lost)
+                                      on_serial_line, store.source_lost)
                 reader.start()
 
             async def watchdog() -> None:
@@ -111,6 +128,8 @@ def create_app(cfg: Settings = default_settings, start_source: bool = True) -> F
                 t.cancel()
             if reader:
                 reader.stop()
+            if forwarder:
+                forwarder.stop()
             if recorder:
                 recorder.close()
 
@@ -129,7 +148,7 @@ def create_app(cfg: Settings = default_settings, start_source: bool = True) -> F
     def health() -> dict[str, Any]:
         return {
             "ok": True,
-            "source": "mock" if mock else cfg.serial_port,
+            "source": "mock" if mock else "remote" if cfg.is_remote else cfg.serial_port,
             "connection": store.connection,
             "framesReceived": store.frames_received,
             "framesRejected": store.frames_rejected,
@@ -178,6 +197,17 @@ def create_app(cfg: Settings = default_settings, start_source: bool = True) -> F
             mock.stop_autoplay()
         mock.act(body.action)
         return {"ok": True, "autoplay": mock.autoplay}
+
+    @app.post("/api/ingest")
+    def ingest(body: IngestBody, x_ingest_token: str | None = Header(default=None)) -> dict[str, int]:
+        """아두이노를 꽂은 컴퓨터가 시리얼 줄을 보내 준다 (SITGNAL_SERIAL_PORT=remote 일 때만)."""
+        if not cfg.is_remote:
+            raise HTTPException(409, "remote source is not active")
+        if cfg.ingest_token and x_ingest_token != cfg.ingest_token:
+            raise HTTPException(401, "invalid ingest token")
+        for line in body.lines:
+            on_line(line)
+        return {"accepted": len(body.lines)}
 
     @app.websocket("/ws")
     async def ws(socket: WebSocket) -> None:

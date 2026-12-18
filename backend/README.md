@@ -28,6 +28,26 @@ set SITGNAL_SERIAL_PORT=COM3 && uvicorn app.main:app --port 8000            # Wi
 - API 문서(자동 생성): http://localhost:8000/docs
 - 아두이노 IDE의 시리얼 모니터가 열려 있으면 포트를 쓸 수 없습니다. 꼭 닫고 실행하세요.
 
+### 배포된 서버에 실제 아두이노 값 보내기
+
+배포된 백엔드(`https://sitgnal-backend.onrender.com`)는 `SITGNAL_SERIAL_PORT=remote`로 켜져 있어서 가짜 데이터를 만들지 않습니다. 아무도 값을 보내지 않으면 좌석은 연결 안 됨으로 표시됩니다.
+
+아두이노를 USB로 꽂은 컴퓨터에서 백엔드를 켤 때 `SITGNAL_FORWARD_URL`을 넣으면, 시리얼로 받은 줄을 0.2초마다 배포된 서버의 `POST /api/ingest`로 보냅니다. 그러면 배포된 화면(`https://sit-gnal.vercel.app`)에 실제 값이 나옵니다.
+
+```bash
+set SITGNAL_SERIAL_PORT=COM3
+set SITGNAL_FORWARD_URL=https://sitgnal-backend.onrender.com
+uvicorn app.main:app --port 8000
+```
+
+Windows에서는 저장소 루트의 `run-arduino.bat`을 더블클릭하고 포트 이름만 입력하면 됩니다.
+
+| 환경 변수 | 설명 |
+| --- | --- |
+| `SITGNAL_SERIAL_PORT` | `mock` 가짜 아두이노, `remote` 다른 컴퓨터가 보내 주는 값만 받음, 그 외에는 시리얼 포트 이름 |
+| `SITGNAL_FORWARD_URL` | 시리얼로 받은 줄을 함께 보낼 백엔드 주소 |
+| `SITGNAL_INGEST_TOKEN` | 넣으면 `/api/ingest`가 같은 값의 `X-Ingest-Token` 헤더를 요구함. 받는 쪽과 보내는 쪽에 같은 값을 넣음 |
+
 테스트: `pip install -r requirements-dev.txt && pytest`
 
 ## 아두이노 시리얼 규격
@@ -66,6 +86,7 @@ set SITGNAL_SERIAL_PORT=COM3 && uvicorn app.main:app --port 8000            # Wi
 | GET | `/api/notifications` | `Notification[]` (최신순) |
 | PATCH | `/api/notifications/{id}/read` | 알림 읽음 처리 |
 | POST | `/api/notifications/read-all` | 전체 읽음 |
+| POST | `/api/ingest` | 시리얼 줄 받기 `{"lines": ["{...}", ...]}` (remote일 때만) |
 | POST | `/api/mock/action` | 가짜 아두이노 조작 `{"action": "sit" \| "leave" \| "elderly" \| "pregnant" \| "cancel"}` (mock일 때만) |
 | GET | `/api/health` | 연결 상태, 받은/버린 프레임 수 |
 | WS | `/ws` | 실시간 업데이트 (아래) |
