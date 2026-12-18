@@ -9,12 +9,11 @@ const ranges = [
   { seconds: 300, label: '5분' },
 ]
 
-/** @param {{ data: SystemMonitoringData }} props */
-export function MonitoringSensors({ data }) {
+/** @param {{ data: SystemMonitoringData, updatedAt: string }} props */
+export function MonitoringSensors({ data, updatedAt }) {
   const [sensorId, setSensorId] = useState(data.sensors[0]?.id)
   const [seconds, setSeconds] = useState(60)
   const sensor = data.sensors.find(sensor => sensor.id === sensorId) ?? data.sensors[0]
-  const { updatedAt } = data.controller
   const windowStart = Date.parse(updatedAt) - seconds * 1000
   const visibleEvents = data.events.filter(event => Date.parse(event.timestamp) >= windowStart && Date.parse(event.timestamp) <= Date.parse(updatedAt))
 

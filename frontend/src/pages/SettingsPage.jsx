@@ -19,10 +19,11 @@ const serviceSwitches = /** @type {const} */ ([
 /** @type {Record<ConnectionStatus, string>} */
 const connectionLabels = { connected: '연결됨', connecting: '연결 중', disconnected: '연결 끊김' }
 
-/** @param {{ seat: SeatStatus, preferences: ServicePreferences, onPreferenceChange: (key: keyof ServicePreferences) => void }} props */
+/** @param {{ seat: SeatStatus | null, preferences: ServicePreferences, onPreferenceChange: (key: keyof ServicePreferences) => void }} props */
 export function SettingsPage({ seat, preferences, onPreferenceChange }) {
   const { isDarkMode, toggleTheme } = useTheme()
-  const connected = seat.connectionStatus === 'connected'
+  const connection = seat?.connectionStatus
+  const connected = connection === 'connected'
 
   return (
     <main className="settings-page">
@@ -41,12 +42,12 @@ export function SettingsPage({ seat, preferences, onPreferenceChange }) {
       <section className="settings-section" aria-labelledby="settings-device">
         <h2 id="settings-device">디바이스 설정</h2>
         <ul>
-          <li><SettingsItem label="연결된 스마트 배려석" description={connected ? `스마트 배려석 ${seat.id}` : '—'} href="/seats" /></li>
+          <li><SettingsItem label="연결된 스마트 배려석" description={connected && seat ? `스마트 배려석 ${seat.id}` : '—'} href="/seats" /></li>
           <li>
             <SettingsItem label="연결 상태" trailing={
               <span className="pill settings-connection" role="status">
                 {connected && <ThemedIcon src={connectionDot} />}
-                {connectionLabels[seat.connectionStatus]}
+                {connection ? connectionLabels[connection] : '—'}
               </span>
             } />
           </li>

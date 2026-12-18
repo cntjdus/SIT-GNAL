@@ -19,7 +19,7 @@
 
 /**
  * @typedef {object} MonitoringTelemetry
- * @property {{ name: string, updatedAt: string }} controller
+ * @property {{ name: string, updatedAt: string | null }} controller
  * @property {MonitoringSensor[]} sensors
  * @property {boolean} isDemo
  */

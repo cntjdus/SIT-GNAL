@@ -22,7 +22,7 @@ export const requestLabels = { none: '—', elderly: '노약자', pregnant: '임
 
 /** LED가 켜져 있으면 그 색을, 꺼져 있으면 null을 돌려준다. @param {SeatStatus} seat @returns {SignalTone | null} */
 export function signalTone(seat) {
-  if (!seat.ledMode) return null
+  if (seat.connectionStatus !== 'connected' || !seat.ledMode) return null
   return seat.priorityRequest === 'pregnant' ? 'pink' : seat.priorityRequest === 'elderly' ? 'yellow' : null
 }
 

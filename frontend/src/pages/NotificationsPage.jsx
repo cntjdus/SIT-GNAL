@@ -11,8 +11,8 @@ const filters = /** @type {const} */ ([
   { id: 'request', label: '요청 상태' },
 ])
 
-/** @param {{ notifications: Notification[], referenceTime: Date, onRead: (id: string) => void }} props */
-export function NotificationsPage({ notifications, referenceTime, onRead }) {
+/** @param {{ notifications: Notification[], referenceTime: Date, onRead: (id?: string) => void, canRead: boolean, loaded: boolean, readError: boolean }} props */
+export function NotificationsPage({ notifications, referenceTime, onRead, canRead, loaded, readError }) {
   const [filter, setFilter] = useState(/** @type {NotificationFilter} */ ('all'))
   const unreadCount = notifications.filter(notification => !notification.isRead).length
   const groups = groupNotifications(notifications, filter, referenceTime)
@@ -30,13 +30,16 @@ export function NotificationsPage({ notifications, referenceTime, onRead }) {
           </button>
         ))}
       </div>
+      {unreadCount > 0 && <button className="notification-read-all" type="button" disabled={!canRead} onClick={() => onRead()}>모두 읽음</button>}
+      {readError && <p className="backend-notice" role="alert">읽음 상태를 저장하지 못했어요. 다시 시도해 주세요.</p>}
+      {loaded && groups.length === 0 && <p className="backend-notice">표시할 알림이 없어요.</p>}
       <p className="visually-hidden" role="status">읽지 않은 알림 {unreadCount}개</p>
       {groups.map(({ label, items }) => (
         <section key={label} aria-label={label}>
           <h2 className="notification-day">{label}</h2>
           <ul>
             {items.map(notification => (
-              <NotificationItem key={notification.id} notification={notification} referenceTime={referenceTime} onRead={onRead} />
+              <NotificationItem key={notification.id} notification={notification} referenceTime={referenceTime} onRead={onRead} canRead={canRead} />
             ))}
           </ul>
         </section>

@@ -216,3 +216,9 @@
 /* 좌석 카드 전체를 눌러 시스템 모니터링으로 이동 */
 .connected-seat-card { position: relative; }
 a.connected-seat-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+
+
+.backend-notice { padding: 12px var(--gutter); color: var(--body-copy); font-size: 14px; }
+.connected-seats .backend-notice { padding-inline: 0; }
+.notification-read-all { display: block; margin: 8px var(--gutter) 0 auto; min-height: 44px; font-size: 14px; }
+.notification-read-all:disabled { color: var(--muted); }

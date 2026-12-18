@@ -22,8 +22,8 @@ const icons = {
   system: bellIcon,
 }
 
-/** @param {{ notification: Notification, referenceTime: Date, onRead: (id: string) => void }} props */
-export function NotificationItem({ notification, referenceTime, onRead }) {
+/** @param {{ notification: Notification, referenceTime: Date, onRead: (id: string) => void, canRead: boolean }} props */
+export function NotificationItem({ notification, referenceTime, onRead, canRead }) {
   const { id, type, title, message, createdAt, isRead } = notification
 
   return (
@@ -31,8 +31,8 @@ export function NotificationItem({ notification, referenceTime, onRead }) {
       <button
         type="button"
         className="notification-item"
-        aria-disabled={isRead}
-        onClick={isRead ? undefined : () => onRead(id)}
+        aria-disabled={isRead || !canRead}
+        onClick={isRead || !canRead ? undefined : () => onRead(id)}
       >
         <span className="notification-icon" data-type={type}>
           <ThemedIcon className="notification-glyph" src={icons[type]} />

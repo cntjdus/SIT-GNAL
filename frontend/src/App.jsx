@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout.jsx'
-import { mockNotificationReferenceTime } from './data/mockNotificationData.js'
 import { HomePage } from './pages/HomePage.jsx'
 import { NotificationsPage } from './pages/NotificationsPage.jsx'
 import { useBackend } from './hooks/useBackend.js'
@@ -14,7 +13,10 @@ import './App.css'
 const homeRoutes = { notifications: '/notifications', details: '/settings/monitoring' }
 
 export default function App() {
-  const { seat, monitoring, notifications, live, markNotificationRead } = useBackend()
+  const { snapshot, status, markRead, readError, readPending } = useBackend()
+  const seats = snapshot?.seats ?? []
+  const seat = seats[0] ?? null
+  const monitoring = snapshot?.monitoring ?? null
   const { preferences, togglePreference } = useServicePreferences()
   const [now, setNow] = useState(() => new Date())
 
@@ -23,24 +25,25 @@ export default function App() {
     return () => window.clearInterval(timer)
   }, [])
 
-  // 백엔드에 연결되면 현재 시각 기준, 목업일 때는 목업 기준 시각으로 알림 시간을 표시한다.
-  const referenceTime = live ? now : mockNotificationReferenceTime
+  const notice = status === 'loading' ? '서버 데이터를 불러오는 중이에요.' : status === 'offline'
+    ? snapshot ? '서버 연결이 끊겼어요. 마지막으로 받은 데이터를 표시하고 있어요.' : '서버에 연결하지 못했어요. 다시 연결하는 중이에요.'
+    : null
 
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<AppLayout />}>
-          <Route index element={<HomePage seat={seat} routes={homeRoutes} />} />
-          <Route path="seats" element={<SeatStatusPage seats={[seat]} detailsHref={homeRoutes.details} />} />
+        <Route element={<AppLayout notice={notice} />}>
+          <Route index element={seat ? <HomePage seat={seat} routes={homeRoutes} /> : <main className="backend-notice"><h1>좌석 현황</h1>{status === 'live' && <p>등록된 좌석이 없어요.</p>}</main>} />
+          <Route path="seats" element={<SeatStatusPage seats={seats} detailsHref={homeRoutes.details} />} />
           <Route
             path="notifications"
-            element={<NotificationsPage notifications={notifications} referenceTime={referenceTime} onRead={markNotificationRead} />}
+            element={<NotificationsPage notifications={snapshot?.notifications ?? []} referenceTime={now} onRead={markRead} canRead={status === 'live' && !readPending} loaded={snapshot !== null} readError={readError} />}
           />
           <Route
             path="settings"
             element={<SettingsPage seat={seat} preferences={preferences} onPreferenceChange={togglePreference} />}
           />
-          <Route path="settings/monitoring" element={<SystemMonitoringPage seat={seat} monitoring={monitoring} />} />
+          <Route path="settings/monitoring" element={<SystemMonitoringPage monitoring={monitoring} />} />
         </Route>
       </Routes>
     </BrowserRouter>

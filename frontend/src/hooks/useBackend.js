@@ -1,99 +1,95 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { mockNotificationData } from '../data/mockNotificationData.js'
-import { mockSeatData } from '../data/mockSeatData.js'
+import { requestJson, socketUrl } from '../services/apiClient.js'
+import { applyMessage, parseMessage } from '../services/backendFeed.js'
 
-/** @import { SeatStatus } from '../types/seat.js' */
+/** @import { Snapshot } from '../types/backend.js' */
 /** @import { Notification } from '../types/notification.js' */
-/** @import { SystemMonitoringData } from '../types/monitoring.js' */
 
-const historyLimit = 301
-const retryDelay = 2000
-
-function socketUrl() {
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-  return `${protocol}//${window.location.host}/ws`
-}
-
-/**
- * 백엔드(/ws)에서 좌석·모니터링·알림을 실시간으로 받는다.
- * 백엔드에 한 번도 연결하지 못하면 기존 목업 데이터를 그대로 보여 준다.
- */
 export function useBackend() {
-  const [seat, setSeat] = useState(/** @type {SeatStatus} */ (mockSeatData))
-  const [monitoring, setMonitoring] = useState(/** @type {SystemMonitoringData | null} */ (null))
-  const [notifications, setNotifications] = useState(/** @type {Notification[]} */ (mockNotificationData))
-  const [live, setLive] = useState(false)
-  const everConnected = useRef(false)
+  const [snapshot, setSnapshot] = useState(/** @type {Snapshot | null} */ (null))
+  const [status, setStatus] = useState(/** @type {'loading' | 'live' | 'offline'} */ ('loading'))
+  const [readError, setReadError] = useState(false)
+  const [readPending, setReadPending] = useState(false)
+  const pending = useRef(false)
 
   useEffect(() => {
     /** @type {WebSocket | undefined} */
     let socket
-    /** @type {number | undefined} */
-    let timer
-    let closed = false
-
-    /** @param {{ type: string, data: any }} message */
-    function handle({ type, data }) {
-      if (type === 'snapshot') {
-        everConnected.current = true
-        setLive(true)
-        setSeat(data.seats[0])
-        setMonitoring(data.monitoring)
-        setNotifications(data.notifications)
-      } else if (type === 'seat') {
-        setSeat(data)
-      } else if (type === 'notification') {
-        setNotifications(current => [data, ...current.filter(item => item.id !== data.id)])
-      } else if (type === 'telemetry') {
-        setSeat(data.seat)
-        setMonitoring(current => current && {
-          ...current,
-          controller: data.controller,
-          seat: data.seat,
-          detections: data.detections,
-          output: data.output,
-          currentState: data.currentState,
-          events: data.events,
-          sensors: current.sensors.map(sensor => {
-            const reading = data.readings.find((/** @type {{ id: string }} */ item) => item.id === sensor.id)
-            if (!reading) return sensor
-            return {
-              ...sensor,
-              chartDomain: reading.chartDomain,
-              history: [...sensor.history, { timestamp: reading.timestamp, value: reading.value }].slice(-historyLimit),
-            }
-          }),
-        })
-      }
-    }
+    let retry = 0
+    let handshake = 0
+    let disposed = false
 
     function connect() {
-      socket = new WebSocket(socketUrl())
-      socket.onmessage = event => handle(JSON.parse(event.data))
-      socket.onclose = () => {
-        if (closed) return
-        if (everConnected.current) {
-          // 서버와 끊기면 좌석도 연결 끊김으로 표시한다.
-          setSeat(current => ({ ...current, connectionStatus: 'disconnected' }))
+      const connection = new WebSocket(socketUrl('/ws'))
+      socket = connection
+      let hasSnapshot = false
+      handshake = window.setTimeout(() => connection.close(), 8000)
+      connection.onmessage = event => {
+        if (disposed || typeof event.data !== 'string') return
+        const message = parseMessage(event.data)
+        if (!message || (!hasSnapshot && message.type !== 'snapshot')) return
+        if (message.type === 'snapshot') {
+          hasSnapshot = true
+          window.clearTimeout(handshake)
+          setStatus('live')
         }
-        timer = window.setTimeout(connect, retryDelay)
+        setSnapshot(current => applyMessage(current, message))
+      }
+      connection.onclose = () => {
+        window.clearTimeout(handshake)
+        if (disposed) return
+        setStatus('offline')
+        retry = window.setTimeout(connect, 2500)
       }
     }
 
-    connect()
+    retry = window.setTimeout(connect, 0)
     return () => {
-      closed = true
-      window.clearTimeout(timer)
-      socket?.close()
+      disposed = true
+      window.clearTimeout(retry)
+      window.clearTimeout(handshake)
+      if (socket) {
+        socket.onclose = null
+        socket.onmessage = null
+        // StrictMode can dispose the effect before the handshake completes.
+        if (socket.readyState === WebSocket.CONNECTING) socket.onopen = () => socket?.close()
+        else socket.close()
+      }
     }
   }, [])
 
-  const markNotificationRead = useCallback((/** @type {string} */ id) => {
-    setNotifications(current => current.map(item => item.id === id && !item.isRead ? { ...item, isRead: true } : item))
-    if (everConnected.current) {
-      fetch(`/api/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' }).catch(() => {})
+  const markRead = useCallback(async (/** @type {string | undefined} */ id) => {
+    if (status !== 'live' || pending.current) return
+    pending.current = true
+    setReadPending(true)
+    setReadError(false)
+    try {
+      if (id !== undefined) {
+        /** @type {Notification} */
+        const item = await requestJson(`/api/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' })
+        setSnapshot(current => current && ({
+          ...current,
+          notifications: current.notifications.map(notification =>
+            notification.id === item.id && notification.createdAt === item.createdAt ? item : notification),
+        }))
+      } else {
+        await requestJson('/api/notifications/read-all', { method: 'POST' })
+        /** @type {Notification[]} */
+        const items = await requestJson('/api/notifications', { method: 'GET' })
+        setSnapshot(current => {
+          if (!current) return current
+          const read = new Set(items.filter(item => item.isRead).map(item => `${item.id}:${item.createdAt}`))
+          return { ...current, notifications: current.notifications.map(item =>
+            read.has(`${item.id}:${item.createdAt}`) ? { ...item, isRead: true } : item) }
+        })
+      }
+    } catch {
+      setReadError(true)
+    } finally {
+      pending.current = false
+      setReadPending(false)
     }
-  }, [])
+  }, [status])
 
-  return { seat, monitoring, notifications, live, markNotificationRead }
+  return { snapshot, status, markRead, readError, readPending }
 }

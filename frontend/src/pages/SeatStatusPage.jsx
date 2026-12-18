@@ -39,6 +39,7 @@ export function SeatStatusPage({ seats, detailsHref }) {
             </span>
           )}
         </div>
+        {connectedSeats.length === 0 && <p className="backend-notice">연결된 좌석이 없어요.</p>}
         {connectedSeats.map(seat => <ConnectedSeatCard key={seat.id} seat={seat} detailsHref={detailsHref} />)}
       </section>
       <SeatLegend />

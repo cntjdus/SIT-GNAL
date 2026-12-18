@@ -2,7 +2,8 @@ import { useLayoutEffect } from 'react'
 import { Outlet, useLocation, useMatch } from 'react-router-dom'
 import { BottomNavigation } from './BottomNavigation.jsx'
 
-export function AppLayout() {
+/** @param {{ notice?: string | null }} props */
+export function AppLayout({ notice }) {
   const { pathname } = useLocation()
   const isMonitoring = useMatch('/settings/monitoring')
 
@@ -12,6 +13,7 @@ export function AppLayout() {
 
   return (
     <div className={isMonitoring ? 'app-shell' : 'app-shell app-shell--with-nav'}>
+      {notice && <p className="backend-notice" role="status">{notice}</p>}
       <Outlet />
       {!isMonitoring && <BottomNavigation />}
     </div>
