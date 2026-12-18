@@ -1,0 +1,199 @@
+"""SIT:GNAL 백엔드: 아두이노(USB 시리얼) → FastAPI → REST + WebSocket → React
+
+실행:  uvicorn app.main:app --reload            (가짜 아두이노)
+       SITGNAL_SERIAL_PORT=COM3 uvicorn app.main:app   (실제 아두이노)
+"""
+from __future__ import annotations
+
+import asyncio
+import csv
+import logging
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Literal
+
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+from .config import Settings, settings as default_settings
+from .protocol import Frame
+from .sources import MockArduino, SerialReader, handle_line, run_mock
+from .store import SeatStore
+
+log = logging.getLogger("sitgnal")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+
+class MockAction(BaseModel):
+    action: Literal["sit", "leave", "elderly", "pregnant", "cancel"]
+    stopAutoplay: bool = True
+
+
+class Hub:
+    """웹소켓 클라이언트마다 큐 하나. 느린 클라이언트는 오래된 메시지를 버린다."""
+
+    def __init__(self) -> None:
+        self.queues: set[asyncio.Queue[dict[str, Any]]] = set()
+
+    def publish(self, message: dict[str, Any]) -> None:
+        for q in list(self.queues):
+            if q.full():
+                try:
+                    q.get_nowait()
+                except asyncio.QueueEmpty:
+                    pass
+            q.put_nowait(message)
+
+
+class Recorder:
+    """받은 프레임을 CSV에 한 줄씩 저장 (임계값 측정·데이터 수집용)."""
+
+    FIELDS = ["received_at", "t", "light", "dist", "occupied", "request", "state", "vib"]
+
+    def __init__(self, path: str) -> None:
+        p = Path(path)
+        new = not p.exists()
+        self.file = p.open("a", newline="", encoding="utf-8")
+        self.writer = csv.writer(self.file)
+        if new:
+            self.writer.writerow(self.FIELDS)
+
+    def write(self, f: Frame) -> None:
+        self.writer.writerow([datetime.now(timezone.utc).isoformat(), f.t, f.light, f.dist,
+                              int(f.occupied), f.request, f.state, int(f.vib)])
+        self.file.flush()
+
+    def close(self) -> None:
+        self.file.close()
+
+
+def create_app(cfg: Settings = default_settings, start_source: bool = True) -> FastAPI:
+    store = SeatStore(cfg)
+    hub = Hub()
+    store.listeners.append(hub.publish)
+    recorder = Recorder(cfg.record_csv) if cfg.record_csv else None
+    mock = MockArduino(cfg.light_threshold, cfg.distance_threshold, cfg.mock_autoplay) if cfg.is_mock else None
+
+    def apply(frame: Frame) -> None:
+        store.apply(frame)
+        if recorder:
+            recorder.write(frame)
+
+    def on_line(line: str) -> None:
+        handle_line(line, apply, store.reject)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        tasks: list[asyncio.Task] = []
+        reader: SerialReader | None = None
+        if start_source:
+            if mock:
+                log.info("source: mock Arduino (autoplay=%s)", cfg.mock_autoplay)
+                tasks.append(asyncio.create_task(run_mock(mock, on_line)))
+            else:
+                log.info("source: serial %s @ %d", cfg.serial_port, cfg.baud_rate)
+                reader = SerialReader(cfg.serial_port, cfg.baud_rate, asyncio.get_running_loop(),
+                                      on_line, store.source_lost)
+                reader.start()
+
+            async def watchdog() -> None:
+                while True:
+                    await asyncio.sleep(0.5)
+                    store.check_timeout()
+
+            tasks.append(asyncio.create_task(watchdog()))
+        try:
+            yield
+        finally:
+            for t in tasks:
+                t.cancel()
+            if reader:
+                reader.stop()
+            if recorder:
+                recorder.close()
+
+    app = FastAPI(title="SIT:GNAL backend", version="1.0.0", lifespan=lifespan)
+    app.state.store = store
+    app.state.mock = mock
+    app.state.on_line = on_line
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(cfg.cors_origins),
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @app.get("/api/health")
+    def health() -> dict[str, Any]:
+        return {
+            "ok": True,
+            "source": "mock" if mock else cfg.serial_port,
+            "connection": store.connection,
+            "framesReceived": store.frames_received,
+            "framesRejected": store.frames_rejected,
+        }
+
+    @app.get("/api/state")
+    def state() -> dict[str, Any]:
+        """화면 전체에 필요한 데이터 한 번에 (처음 열 때)."""
+        return store.snapshot()
+
+    @app.get("/api/seats")
+    def seats() -> list[dict[str, Any]]:
+        return [store.seat()]
+
+    @app.get("/api/seats/{seat_id}")
+    def seat(seat_id: str) -> dict[str, Any]:
+        if seat_id != cfg.seat_id:
+            raise HTTPException(404, "seat not found")
+        return store.seat()
+
+    @app.get("/api/monitoring")
+    def monitoring() -> dict[str, Any]:
+        return store.monitoring()
+
+    @app.get("/api/notifications")
+    def notifications() -> list[dict[str, Any]]:
+        return store.notification_list()
+
+    @app.patch("/api/notifications/{notification_id}/read")
+    def read_notification(notification_id: str) -> dict[str, Any]:
+        item = store.mark_read(notification_id)
+        if item is None:
+            raise HTTPException(404, "notification not found")
+        return item
+
+    @app.post("/api/notifications/read-all")
+    def read_all() -> dict[str, int]:
+        return {"updated": store.mark_all_read()}
+
+    @app.post("/api/mock/action")
+    def mock_action(body: MockAction) -> dict[str, Any]:
+        """가짜 아두이노 조작 (SITGNAL_SERIAL_PORT=mock 일 때만)."""
+        if mock is None:
+            raise HTTPException(409, "mock source is not active")
+        if body.stopAutoplay:
+            mock.stop_autoplay()
+        mock.act(body.action)
+        return {"ok": True, "autoplay": mock.autoplay}
+
+    @app.websocket("/ws")
+    async def ws(socket: WebSocket) -> None:
+        await socket.accept()
+        queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue(maxsize=256)
+        hub.queues.add(queue)
+        try:
+            await socket.send_json({"type": "snapshot", "data": store.snapshot()})
+            while True:
+                await socket.send_json(await queue.get())
+        except WebSocketDisconnect:
+            pass
+        finally:
+            hub.queues.discard(queue)
+
+    return app
+
+
+app = create_app()

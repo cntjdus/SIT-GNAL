@@ -8,7 +8,7 @@
  * @property {OccupancyStatus} occupancy
  * @property {PriorityRequestType} priorityRequest
  * @property {ConnectionStatus} connectionStatus
- * @property {'breathing' | null} ledMode
+ * @property {'breathing' | 'solid' | null} ledMode  breathing: 착석 중 점멸, solid: 공석 점등
  * @property {boolean | null} vibrationActive
  * @property {string | null} requestedAt ISO 8601 timestamp
  * @property {string | null} updatedAt ISO 8601 timestamp
@@ -18,7 +18,16 @@
 /** @type {Record<PriorityRequestType, string>} */
 export const requestLabels = { none: '—', elderly: '노약자', pregnant: '임산부' }
 
-/** @param {SeatStatus} seat */
-export function hasPinkSignal(seat) {
-  return seat.priorityRequest === 'pregnant' && seat.ledMode === 'breathing'
+/** @typedef {'pink' | 'yellow'} SignalTone */
+
+/** LED가 켜져 있으면 그 색을, 꺼져 있으면 null을 돌려준다. @param {SeatStatus} seat @returns {SignalTone | null} */
+export function signalTone(seat) {
+  if (!seat.ledMode) return null
+  return seat.priorityRequest === 'pregnant' ? 'pink' : seat.priorityRequest === 'elderly' ? 'yellow' : null
 }
+
+/** @type {Record<SignalTone, string>} */
+export const toneLabels = { pink: '핑크색', yellow: '노란색' }
+
+/** @type {Record<'breathing' | 'solid', string>} */
+export const ledModeLabels = { breathing: '호흡형 점멸', solid: '점등' }
