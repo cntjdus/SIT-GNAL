@@ -184,14 +184,27 @@ def create_app(cfg: Settings = default_settings, start_source: bool = True) -> F
         await socket.accept()
         queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue(maxsize=256)
         hub.queues.add(queue)
-        try:
+        async def send_updates() -> None:
             await socket.send_json({"type": "snapshot", "data": store.snapshot()})
             while True:
                 await socket.send_json(await queue.get())
+
+        async def wait_for_disconnect() -> None:
+            while (await socket.receive())["type"] != "websocket.disconnect":
+                pass
+
+        tasks = [asyncio.create_task(send_updates()), asyncio.create_task(wait_for_disconnect())]
+        try:
+            done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+            for task in done:
+                task.result()
         except WebSocketDisconnect:
             pass
         finally:
             hub.queues.discard(queue)
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
 
     return app
 

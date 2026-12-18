@@ -207,9 +207,8 @@ class SeatStore:
             "events": events,
         }
 
-    def _controller(self) -> dict[str, str]:
-        at = self.last_frame_at or self.clock()
-        return {"name": self.s.controller_name, "updatedAt": iso(at)}
+    def _controller(self) -> dict[str, str | None]:
+        return {"name": self.s.controller_name, "updatedAt": iso(self.last_frame_at) if self.last_frame_at else None}
 
     def telemetry(self, readings: list[dict[str, Any]]) -> dict[str, Any]:
         """웹소켓으로 1초마다 보내는 증분 데이터."""

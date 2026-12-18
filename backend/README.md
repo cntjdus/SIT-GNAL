@@ -44,7 +44,7 @@ set SITGNAL_SERIAL_PORT=COM3 && uvicorn app.main:app --port 8000            # Wi
 | `light` | 0~1023 | 조도센서 ADC 값 |
 | `dist` | cm | 초음파 거리 |
 | `occupied` | true / false | 펌웨어가 확정한 착석 여부 |
-| `request` | `none` / `elderly` / `pregnant` | 요청 종류 (버튼 / 등록된 NFC 카드) |
+| `request` | `none` / `elderly` / `pregnant` | 요청 종류 (버튼 / 현재 펌웨어에서는 시리얼 테스트 명령 p) |
 | `state` | `idle` / `waiting` / `available` | 펌웨어 상태 |
 | `vib` | true / false | 지금 진동 모터가 켜져 있는지 |
 
@@ -85,7 +85,7 @@ set SITGNAL_SERIAL_PORT=COM3 && uvicorn app.main:app --port 8000            # Wi
 
 ### 프론트 연동
 
-프론트는 `frontend/src/hooks/useBackend.js`에서 `/ws`에 접속해 좌석·모니터링·알림을 받습니다. 개발 서버(`npm run dev`)는 `/api`와 `/ws`를 `localhost:8000`으로 넘기도록 설정되어 있습니다(`frontend/vite.config.js`). 백엔드가 꺼져 있으면 프론트는 기존 목업 데이터를 보여 줍니다.
+프론트는 `frontend/src/hooks/useBackend.js`에서 `/ws`에 접속해 좌석·모니터링·알림을 받습니다. 개발 서버(`npm run dev`)는 `/api`와 `/ws`를 `localhost:8000`으로 넘기도록 설정되어 있습니다(`frontend/vite.config.js`). 백엔드에 연결하지 못하면 프론트엔드가 재연결 상태를 표시합니다. 이미 받은 데이터는 마지막 수신 데이터로 표시합니다.
 
 두 터미널에서 각각 실행하면 됩니다.
 
