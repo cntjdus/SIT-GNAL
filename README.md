@@ -52,18 +52,8 @@
 | 조도센서 (CDS) | 좌석 착석 여부 감지 |
 | Push Button | 노약자 배려 요청 |
 | RFID/NFC Module | 임산부 카드 태그 감지 |
-| NeoPixel LED | 좌석 및 배려 요청 상태 표시 |
-| Vibration Motor | 착석자 대상 진동 알림 |
-
-## 📱 Service Pages
-
-| 페이지 | 경로 | 주요 기능 |
-| --- | --- | --- |
-| Home | `/` | 서비스 메인 화면 및 좌석 현황 |
-| Seats | `/seats` | 좌석별 착석 및 배려 요청 상태 |
-| Notifications | `/notifications` | 알림 내역 확인 |
-| Settings | `/settings` | 사용자 환경 설정 및 다크 모드 |
-| Monitoring | `/settings/monitoring` | 실시간 시스템 및 센서 상태 확인 |
+| LED | 좌석 및 배려 요청 상태 표시 |
+| Vibration Motor | 착석자 대상 진동 알림 ||
 
 ## 🏗️ System Architecture
 
@@ -76,30 +66,6 @@ flowchart LR
     D --> F[Vibration Motor]
     D -- USB Serial JSON --> G[Backend API<br/>FastAPI]
     G -- REST / WebSocket --> H[Mobile Web]
-```
-
-## 📂 Project Structure
-
-```text
-SIT-GNAL/
-├── backend/          # FastAPI: 시리얼 수신, REST·WebSocket (backend/README.md)
-│   ├── app/
-│   └── tests/
-└── frontend/
-    ├── public/
-    ├── src/
-    │   ├── assets/
-    │   ├── components/
-    │   ├── contexts/
-    │   ├── data/
-    │   ├── hooks/
-    │   ├── pages/
-    │   ├── services/
-    │   ├── styles/
-    │   ├── types/
-    │   ├── App.tsx
-    │   └── main.tsx
-    └── package.json
 ```
 
 ## 🚀 Getting Started
